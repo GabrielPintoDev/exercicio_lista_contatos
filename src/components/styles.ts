@@ -121,3 +121,9 @@ export const ModalActions = styled.div`
   justify-content: flex-end;
   margin-top: 12px;
 `
+
+export const Error = styled.p`
+  color: #d22;
+  font-size: 13px;
+  margin: 4px 0 0 0;
+`

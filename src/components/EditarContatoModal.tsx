@@ -4,6 +4,10 @@ import { RootState } from '../store'
 import { editarContato, Contato } from '../store/contatosSlice'
 import * as S from './styles'
 
+const validarEmail = (email: string) => /\S+@\S+\.\S+/.test(email)
+const validarTelefone = (telefone: string) =>
+  /^(\+?\d{2,3}\s?)?\d{8,15}$/.test(telefone.replace(/[^\d+]/g, ''))
+
 type Props = {
   id: number
   onClose: () => void
@@ -17,6 +21,7 @@ const EditarContatoModal: React.FC<Props> = ({ id, onClose }) => {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [telefone, setTelefone] = useState('')
+  const [erro, setErro] = useState('')
 
   useEffect(() => {
     if (contato) {
@@ -30,6 +35,23 @@ const EditarContatoModal: React.FC<Props> = ({ id, onClose }) => {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
+    setErro('')
+
+    if (!nome.trim() || !email.trim() || !telefone.trim()) {
+      setErro('Preencha todos os campos.')
+      return
+    }
+
+    if (!validarEmail(email)) {
+      setErro('E-mail inválido.')
+      return
+    }
+
+    if (!validarTelefone(telefone)) {
+      setErro('Telefone inválido. Use apenas números, com DDD opcional.')
+      return
+    }
+
     const updated: Contato = {
       id: contato.id,
       nome: nome.trim(),
@@ -60,6 +82,7 @@ const EditarContatoModal: React.FC<Props> = ({ id, onClose }) => {
             onChange={(e) => setTelefone(e.target.value)}
             placeholder="Telefone"
           />
+          {erro && <S.Error>{erro}</S.Error>}
 
           <S.ModalActions>
             <S.Button type="button" onClick={onClose}>
